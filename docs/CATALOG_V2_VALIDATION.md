@@ -5,7 +5,20 @@
 - API, migração e laboratório estão desativados por feature flags.
 - Nenhuma mudança foi aplicada ao Supabase de produção.
 - O ambiente local atual não possui Docker/Postgres.
-- O projeto Supabase não possui branch de desenvolvimento existente.
+- A validação foi executada em uma branch Supabase temporária e isolada.
+
+## Resultado da validação isolada
+
+- Read model testado com 50.000 produtos sintéticos.
+- Primeira página: `0,122 ms` no banco, usando índice.
+- Cursor profundo real: `0,143 ms` no banco, usando índice.
+- Busca textual: `11,227 ms`, usando o índice GIN.
+- Filtro de pronta entrega + franquia: `0,396 ms`, usando índice.
+- Atualizações de preço, tags e imagem sincronizaram imediatamente.
+- Busca por tags especiais foi corrigida e validada.
+- Inclusão no acervo raro removeu o item do catálogo comum; a remoção o restaurou.
+- Leitura anônima funcionou e tentativa de escrita anônima foi bloqueada.
+- Advisors não apontaram alerta de segurança no novo read model. Os avisos de desempenho foram somente índices ainda sem uso no ambiente recém-criado.
 
 ## Flags
 

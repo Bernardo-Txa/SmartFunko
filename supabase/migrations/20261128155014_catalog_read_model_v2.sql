@@ -16,20 +16,7 @@ with no data;
 
 alter table public.catalog_product_cards_v2
   add primary key (id),
-  add column search_document tsvector generated always as (
-    to_tsvector(
-      'simple'::regconfig,
-      coalesce(name, '') || ' ' ||
-      coalesce(slug, '') || ' ' ||
-      coalesce(funko_number, '') || ' ' ||
-      coalesce(category_name, '') || ' ' ||
-      coalesce(subcategory_name, '') || ' ' ||
-      coalesce(franchise_name, '') || ' ' ||
-      coalesce(supplier_name, '') || ' ' ||
-      coalesce(sku, '') || ' ' ||
-      coalesce(special_label, '')
-    )
-  ) stored;
+  add column search_document tsvector;
 
 create index catalog_product_cards_v2_search_idx
   on public.catalog_product_cards_v2 using gin (search_document);
@@ -124,7 +111,8 @@ begin
     has_order_variant,
     has_preorder_variant,
     has_special_variant,
-    product_type
+    product_type,
+    search_document
   )
   select
     id,
@@ -158,7 +146,20 @@ begin
     has_order_variant,
     has_preorder_variant,
     has_special_variant,
-    product_type
+    product_type,
+    to_tsvector(
+      'simple'::regconfig,
+      coalesce(name, '') || ' ' ||
+      coalesce(slug, '') || ' ' ||
+      coalesce(funko_number, '') || ' ' ||
+      coalesce(category_name, '') || ' ' ||
+      coalesce(subcategory_name, '') || ' ' ||
+      coalesce(franchise_name, '') || ' ' ||
+      coalesce(supplier_name, '') || ' ' ||
+      coalesce(sku, '') || ' ' ||
+      coalesce(special_label, '') || ' ' ||
+      array_to_string(coalesce(special_tags, '{}'::text[]), ' ')
+    )
   from public.catalog_product_cards
   where id = p_product_id;
 end;
@@ -293,7 +294,8 @@ insert into public.catalog_product_cards_v2 (
   has_order_variant,
   has_preorder_variant,
   has_special_variant,
-  product_type
+  product_type,
+  search_document
 )
 select
   id,
@@ -327,7 +329,20 @@ select
   has_order_variant,
   has_preorder_variant,
   has_special_variant,
-  product_type
+  product_type,
+  to_tsvector(
+    'simple'::regconfig,
+    coalesce(name, '') || ' ' ||
+    coalesce(slug, '') || ' ' ||
+    coalesce(funko_number, '') || ' ' ||
+    coalesce(category_name, '') || ' ' ||
+    coalesce(subcategory_name, '') || ' ' ||
+    coalesce(franchise_name, '') || ' ' ||
+    coalesce(supplier_name, '') || ' ' ||
+    coalesce(sku, '') || ' ' ||
+    coalesce(special_label, '') || ' ' ||
+    array_to_string(coalesce(special_tags, '{}'::text[]), ' ')
+  )
 from public.catalog_product_cards;
 
 analyze public.catalog_product_cards_v2;
