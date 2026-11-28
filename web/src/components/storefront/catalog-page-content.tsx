@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CatalogFilter } from "@/components/storefront/catalog-filter";
 import { ProductGrid } from "@/components/storefront/product-grid";
+import { StorefrontCollectionShell } from "@/components/storefront/storefront-collection-shell";
 import {
   getCatalogCategories,
   getCatalogFranchises,
@@ -79,24 +80,18 @@ export async function CatalogPageContent({
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-[var(--yellow)]">
-            Smart Funkos
-          </p>
-          <h1 className="mt-2 text-3xl font-black text-[var(--foreground)] sm:text-4xl">
-            Catálogo Smart Funkos
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-            Explore produtos, categorias e linhas em um só lugar.
-          </p>
-        </div>
-        <p className="w-fit rounded-full border border-white/10 bg-slate-950/48 px-3 py-1.5 text-xs font-bold text-slate-300">
-          {productPage.meta.total} produto(s)
-        </p>
-      </section>
-
+    <StorefrontCollectionShell
+      mode="catalog"
+      eyebrow="Smart Funkos"
+      title="Todo o catálogo em um só lugar."
+      description="Busque por nome, SKU, franquia ou categoria e refine os resultados sem trocar de experiência."
+      countLabel={`${productPage.meta.total} produto(s)`}
+      highlights={[
+        "Produtos de todas as modalidades em uma única busca.",
+        "Filtros por categoria, linha, franquia e tipo.",
+        "Ordenação por relevância, novidade, nome ou preço.",
+      ]}
+    >
       <section className="mb-6">
         <CatalogFilter
           key={[category, franchise, productType, sort, subcategory, query].join(":")}
@@ -162,6 +157,6 @@ export async function CatalogPageContent({
           Próxima
         </Link>
       </nav>
-    </div>
+    </StorefrontCollectionShell>
   );
 }

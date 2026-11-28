@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { PreorderSelectionPanel } from "@/components/preorders/preorder-selection-panel";
+import { StorefrontCollectionShell } from "@/components/storefront/storefront-collection-shell";
 import { ogImages } from "@/lib/seo";
 import { getCurrentUser } from "@/server/auth/get-current-user";
 import { PreorderService, type PreorderItem } from "@/server/preorders/preorder-service";
@@ -52,50 +53,19 @@ export default async function PreordersPage({ searchParams }: { searchParams: Pr
   }
 
   return (
-    <div>
-      <section className="border-b border-[var(--border)] bg-[var(--surface)]/40">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
-          <div>
-            <p className="inline-flex rounded-full border border-yellow-300/35 bg-yellow-300/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-yellow-100">
-              Pre-vendas
-            </p>
-            <h1 className="mt-4 text-4xl font-black leading-tight text-[var(--foreground)] sm:text-5xl">
-              Escolha agora. Confirme pagando.
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--muted)]">
-              Itens temporarios geram um checkout InfinitePay. Depois que o pagamento confirma,
-              a pre-venda entra nos seus pedidos como paga e segue para o fechamento.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="#pre-vendas"
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-[var(--yellow)] px-5 text-sm font-black text-[#020617] hover:brightness-110"
-              >
-                Ver pre-vendas
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <Link
-                href="/conta/pedidos-v2"
-                className="inline-flex h-11 items-center rounded-md border border-[var(--border)] px-5 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-strong)]"
-              >
-                Meus pedidos
-              </Link>
-            </div>
-          </div>
-          <aside className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-5">
-            <CalendarClock size={28} className="text-[var(--accent)]" aria-hidden="true" />
-            <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">Fluxo de pre-venda</h2>
-            <div className="mt-4 grid gap-3 text-sm text-[var(--muted)]">
-              <p>1. Voce seleciona os itens que quer reservar.</p>
-              <p>2. O sistema gera um checkout InfinitePay.</p>
-              <p>3. Pago, ele entra em Meus pedidos como pago.</p>
-              <p>4. Enquanto nao pagar, voce pode retomar ou cancelar o checkout em Meus pedidos.</p>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section id="pre-vendas" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <StorefrontCollectionShell
+      mode="preorder"
+      eyebrow="Pré-Venda Smart"
+      title="Escolha agora. Acompanhe até chegar."
+      description="Reserve lançamentos em um checkout simples e acompanhe tudo pela sua conta Smart Funkos."
+      countLabel={`${items.length} produto(s)`}
+      highlights={[
+        "Selecione um ou mais lançamentos no mesmo carrinho.",
+        "Pagamento confirmado aparece em Meus pedidos.",
+        "Prazo previsto e status ficam visíveis em cada item.",
+      ]}
+    >
+      <section id="pre-vendas">
         <div className="mb-6">
           <h2 className="text-2xl font-black text-[var(--foreground)]">Pre-vendas abertas</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
@@ -103,24 +73,24 @@ export default async function PreordersPage({ searchParams }: { searchParams: Pr
           </p>
         </div>
 
-        <form className="mb-6 grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-[minmax(0,1fr)_220px_auto]">
+        <form className="mb-6 grid gap-3 rounded-lg border border-cyan-300/18 bg-slate-950/52 p-4 shadow-[0_18px_44px_rgba(2,6,23,0.14)] sm:grid-cols-[minmax(0,1fr)_220px_auto]">
           <label className="relative block">
             <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" aria-hidden="true" />
             <input
               name="q"
               defaultValue={params.q ?? ""}
               placeholder="Buscar produto ou codigo"
-              className="h-11 w-full rounded-md border border-[var(--border)] bg-[var(--background)] pl-10 pr-3 text-sm outline-none focus:border-[var(--accent)]"
+              className="h-11 w-full rounded-md border border-cyan-300/18 bg-[#071124]/88 pl-10 pr-3 text-sm outline-none focus:border-cyan-200/70"
             />
           </label>
           <input
             name="franchise"
             defaultValue={params.franchise ?? ""}
             placeholder="Franquia ou linha"
-            className="h-11 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm outline-none focus:border-[var(--accent)]"
+            className="h-11 rounded-md border border-cyan-300/18 bg-[#071124]/88 px-3 text-sm outline-none focus:border-cyan-200/70"
           />
           <div className="flex gap-2">
-            <button className="h-11 flex-1 rounded-md bg-[var(--accent)] px-5 text-sm font-black text-slate-950 hover:brightness-110">Buscar</button>
+            <button className="h-11 flex-1 rounded-md bg-yellow-300 px-5 text-sm font-black text-slate-950 hover:bg-yellow-200">Buscar</button>
             {filters.q || filters.franchise ? (
               <Link href="/pre-vendas#pre-vendas" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--border)] text-[var(--muted)] hover:bg-[var(--surface-strong)]" aria-label="Limpar pesquisa">
                 <X size={17} aria-hidden="true" />
@@ -146,6 +116,6 @@ export default async function PreordersPage({ searchParams }: { searchParams: Pr
           </div>
         )}
       </section>
-    </div>
+    </StorefrontCollectionShell>
   );
 }
