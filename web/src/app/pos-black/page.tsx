@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Search, ShieldCheck, ShoppingBag, Sparkles, Truck } from "lucide-react";
+import { ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { HomeBannerCarousel } from "@/components/storefront/home-banner-carousel";
 import { isCatalogV2Enabled, isStorefrontV2PreviewEnabled } from "@/lib/env";
 import { listCatalogV2 } from "@/server/catalog-v2/catalog-v2-service";
+import { getPublicHomeBanners } from "@/server/home-banners/home-banner-service";
 import styles from "./storefront-v2.module.css";
 
 export const metadata: Metadata = {
@@ -11,7 +12,6 @@ export const metadata: Metadata = {
   title: "Laboratório Storefront V2",
 };
 
-const departments = ["Novidades", "Pronta-entrega", "Pré-venda", "Raros", "Ofertas"];
 const collections = ["Anime & Games", "Disney", "Filmes & Séries", "Heróis", "Música"];
 const previewFallbackProducts = Array.from({ length: 5 }, (_, index) => ({
   id: `fallback-${index}`,
@@ -26,39 +26,20 @@ export default async function PostBlackPreviewPage() {
     notFound();
   }
 
-  const products = isCatalogV2Enabled()
-    ? await listCatalogV2({ limit: 10, mode: "ready" })
-        .then((result) => result.data)
-        .catch(() => previewFallbackProducts)
-    : previewFallbackProducts;
+  const [products, homeBanners] = await Promise.all([
+    isCatalogV2Enabled()
+      ? listCatalogV2({ limit: 10, mode: "ready" })
+          .then((result) => result.data)
+          .catch(() => previewFallbackProducts)
+      : Promise.resolve(previewFallbackProducts),
+    getPublicHomeBanners().catch(() => []),
+  ]);
 
   return (
     <div className={styles.root}>
       <div className="border-b border-[var(--v2-border)] bg-[var(--v2-highlight)] px-4 py-2 text-center text-xs font-black text-slate-950">
         Laboratório interno · Storefront pós-Black
       </div>
-
-      <header className="border-b border-[var(--v2-border)] bg-[var(--v2-surface)]">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/pos-black" className="shrink-0 text-lg font-black tracking-tight">
-            SMART <span className="text-[var(--v2-primary)]">FUNKOS</span>
-          </Link>
-          <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 focus-within:border-[var(--v2-primary)]">
-            <Search size={19} aria-hidden="true" className="text-[var(--v2-primary)]" />
-            <input
-              aria-label="Buscar produtos"
-              placeholder="Busque por personagem, franquia ou código"
-              className="w-full border-0 bg-transparent text-sm outline-none"
-            />
-          </label>
-          <button type="button" className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--v2-primary)] text-slate-950" aria-label="Abrir carrinho">
-            <ShoppingBag size={20} />
-          </button>
-        </div>
-        <nav className="mx-auto flex max-w-[1440px] gap-6 overflow-x-auto px-4 pb-4 text-sm font-bold text-[var(--v2-muted)] sm:px-6 lg:px-8" aria-label="Departamentos">
-          {departments.map((department) => <span key={department} className="whitespace-nowrap">{department}</span>)}
-        </nav>
-      </header>
 
       <main>
         <section className="mx-auto grid max-w-[1440px] gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.45fr_0.55fr] lg:px-8 lg:py-10">
@@ -73,6 +54,16 @@ export default async function PostBlackPreviewPage() {
             <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5"><Truck className="text-[var(--v2-primary)]" /><strong className="mt-4 block">Envio imediato</strong><p className="mt-1 text-sm text-[var(--v2-muted)]">Estoque real e status direto no card.</p></div>
           </div>
         </section>
+
+        {homeBanners.length > 0 ? (
+          <section aria-labelledby="collabs-campaigns-title" className="pb-10">
+            <div className="mx-auto max-w-[1440px] px-4 pb-5 sm:px-6 lg:px-8">
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--v2-primary)]">Campanhas e collabs</p>
+              <h2 id="collabs-campaigns-title" className="mt-2 text-2xl font-black">Destaques da Smart</h2>
+            </div>
+            <HomeBannerCarousel banners={homeBanners} />
+          </section>
+        ) : null}
 
         <section className="mx-auto max-w-[1440px] px-4 pb-10 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between gap-4">

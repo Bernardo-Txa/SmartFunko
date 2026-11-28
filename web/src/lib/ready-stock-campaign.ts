@@ -1,10 +1,10 @@
 export const readyStockCampaign = {
-  badge: "Black Friday Smart",
+  badge: "Pronta-Entrega Smart",
   description:
     "Produtos da Pronta Entrega com estoque real, condições especiais e checkout imediato pela InfinitePay.",
-  headline: "A Black Friday mais colecionável do ano.",
-  exclusiveMode: true,
+  headline: "Colecionáveis disponíveis para envio.",
+  exclusiveMode: false,
   hidden: false,
-  menuLabel: "Black Friday",
-  pageTitle: "Black Friday Smart Funkos",
+  menuLabel: "Pronta-Entrega",
+  pageTitle: "Pronta-Entrega Smart Funkos",
 } as const;
