@@ -19,6 +19,7 @@ export const env = {
   enablePopFlix: process.env.NEXT_PUBLIC_POPFLIX_ENABLED ?? process.env.POPFLIX_ENABLED ?? "",
   enableRaffles: process.env.NEXT_PUBLIC_ENABLE_RAFFLES ?? "",
   enableRewards: process.env.NEXT_PUBLIC_ENABLE_REWARDS ?? "",
+  enableStorefrontV2Preview: process.env.ENABLE_STOREFRONT_V2_PREVIEW ?? "",
   infinitePayApiBaseUrl: process.env.INFINITEPAY_API_BASE_URL ?? "https://api.checkout.infinitepay.io",
   infinitePayApiKey: process.env.INFINITEPAY_API_KEY ?? "",
   infinitePayHandle: process.env.INFINITEPAY_HANDLE ?? "",
@@ -61,6 +62,10 @@ export function isRafflesEnabled() {
 
 export function isRewardsEnabled() {
   return env.enableRewards === "true";
+}
+
+export function isStorefrontV2PreviewEnabled() {
+  return env.enableStorefrontV2Preview === "true";
 }
 
 export function hasInfinitePayCheckoutEnv() {

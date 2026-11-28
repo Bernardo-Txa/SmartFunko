@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { sanitizeNextPath } from "@/lib/auth/redirect";
-import { env, hasSupabasePublicEnv } from "@/lib/env";
+import { env, hasSupabasePublicEnv, isStorefrontV2PreviewEnabled } from "@/lib/env";
 import { readyStockCampaign } from "@/lib/ready-stock-campaign";
 
 const AUTH_QUERY_PARAMS = [
@@ -62,7 +62,7 @@ export async function proxy(request: NextRequest) {
   const isPageRequest = !pathname.startsWith("/api/");
   const isAccountRoute = pathname === "/conta" || pathname.startsWith("/conta/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
-  const isEssentialPublicRoute = [
+  const essentialPublicRoutes = [
     "/pronta-entrega",
     "/login",
     "/cadastro",
@@ -73,7 +73,15 @@ export async function proxy(request: NextRequest) {
     "/pedido",
     "/privacidade",
     "/termos-de-uso",
-  ].some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  ];
+
+  if (isStorefrontV2PreviewEnabled()) {
+    essentialPublicRoutes.push("/pos-black");
+  }
+
+  const isEssentialPublicRoute = essentialPublicRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
 
   if (
     readyStockCampaign.exclusiveMode &&

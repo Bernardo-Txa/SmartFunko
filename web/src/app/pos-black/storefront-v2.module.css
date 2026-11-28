@@ -1,0 +1,32 @@
+.root {
+  --v2-bg: #07111f;
+  --v2-surface: #0d1b2c;
+  --v2-surface-raised: #12243a;
+  --v2-border: rgba(148, 196, 224, 0.2);
+  --v2-text: #f5f9fc;
+  --v2-muted: #9db2c6;
+  --v2-primary: #25c4dc;
+  --v2-primary-strong: #0ea5c6;
+  --v2-highlight: #f6c944;
+  background: var(--v2-bg);
+  color: var(--v2-text);
+  min-height: 100vh;
+}
+
+.productGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1180px) {
+  .productGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
