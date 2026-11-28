@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Search, ShieldCheck, ShoppingBag, Sparkles, Truck } from "lucide-react";
-import { isStorefrontV2PreviewEnabled } from "@/lib/env";
+import { isCatalogV2Enabled, isStorefrontV2PreviewEnabled } from "@/lib/env";
+import { listCatalogV2 } from "@/server/catalog-v2/catalog-v2-service";
 import styles from "./storefront-v2.module.css";
 
 export const metadata: Metadata = {
@@ -12,11 +13,24 @@ export const metadata: Metadata = {
 
 const departments = ["Novidades", "Pronta-entrega", "Pré-venda", "Raros", "Ofertas"];
 const collections = ["Anime & Games", "Disney", "Filmes & Séries", "Heróis", "Música"];
+const previewFallbackProducts = Array.from({ length: 5 }, (_, index) => ({
+  id: `fallback-${index}`,
+  imageUrl: null as string | null,
+  name: `Produto colecionável em destaque #${index + 1}`,
+  price: 199.9,
+  slug: "",
+}));
 
-export default function PostBlackPreviewPage() {
+export default async function PostBlackPreviewPage() {
   if (!isStorefrontV2PreviewEnabled()) {
     notFound();
   }
+
+  const products = isCatalogV2Enabled()
+    ? await listCatalogV2({ limit: 10, mode: "ready" })
+        .then((result) => result.data)
+        .catch(() => previewFallbackProducts)
+    : previewFallbackProducts;
 
   return (
     <div className={styles.root}>
@@ -75,13 +89,16 @@ export default function PostBlackPreviewPage() {
             <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--v2-primary)]">Pronta-entrega</p>
             <h2 className="mt-2 text-2xl font-black">Disponíveis para envio</h2>
             <div className={`${styles.productGrid} mt-6`}>
-              {Array.from({ length: 5 }, (_, index) => (
-                <article key={index} className="overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-bg)]">
-                  <div className="aspect-square bg-[linear-gradient(145deg,#e7f5f8,#bfdde4)]" />
+              {products.map((product) => (
+                <article key={product.id} className="overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-bg)]">
+                  <div
+                    className="aspect-square bg-[linear-gradient(145deg,#e7f5f8,#bfdde4)] bg-contain bg-center bg-no-repeat"
+                    style={product.imageUrl ? { backgroundImage: `url(${product.imageUrl})` } : undefined}
+                  />
                   <div className="p-4">
                     <span className="text-[10px] font-black uppercase tracking-wide text-[var(--v2-primary)]">Pronta-entrega</span>
-                    <h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-bold">Produto colecionável em destaque #{index + 1}</h3>
-                    <strong className="mt-4 block text-lg">R$ 199,90</strong>
+                    <h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-bold">{product.name}</h3>
+                    <strong className="mt-4 block text-lg">{product.price === null ? "Consulte" : product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
                     <button type="button" className="mt-4 w-full rounded-lg bg-[var(--v2-primary)] py-2.5 text-xs font-black text-slate-950">Adicionar</button>
                   </div>
                 </article>
