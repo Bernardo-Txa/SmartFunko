@@ -16,6 +16,7 @@ export function getSiteUrl() {
 
 export const env = {
   enableAssistedCheckout: process.env.NEXT_PUBLIC_ENABLE_ASSISTED_CHECKOUT ?? "true",
+  enableCatalogV2: process.env.ENABLE_CATALOG_V2 ?? "",
   enablePopFlix: process.env.NEXT_PUBLIC_POPFLIX_ENABLED ?? process.env.POPFLIX_ENABLED ?? "",
   enableRaffles: process.env.NEXT_PUBLIC_ENABLE_RAFFLES ?? "",
   enableRewards: process.env.NEXT_PUBLIC_ENABLE_REWARDS ?? "",
@@ -50,6 +51,10 @@ export const env = {
 
 export function isAssistedCheckoutEnabled() {
   return env.enableAssistedCheckout !== "false";
+}
+
+export function isCatalogV2Enabled() {
+  return env.enableCatalogV2 === "true";
 }
 
 export function isPopFlixEnabled() {

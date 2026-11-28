@@ -102,3 +102,13 @@ A referência visual é a organização comercial da Moça do Pop: busca dominan
 - Laboratório visual em `/pos-black`, indisponível por padrão.
 - Tokens V2 escopados, sem alterar a campanha atual.
 
+## Baseline do catálogo — 28/11/2026
+
+- 16,3 mil produtos e 16,3 mil variantes na base ativa.
+- A leitura de 24 cards pela view atual levou aproximadamente 452 ms no plano medido.
+- Consultas registradas para cards, categorias e franquias apresentaram médias entre aproximadamente 428 ms e 1,38 s.
+- A view atual executa subconsultas correlacionadas para imagem, variante preferida e flags de modalidade.
+- Uma agregação completa sob demanda não resolveu o problema: recalcular todas as variantes e produtos levou aproximadamente 2,24 s.
+
+Decisão: adotar `catalog_product_cards_v2` como projeção persistida, sincronizada por triggers, com busca `tsvector`, índices parciais e paginação por cursor. A view existente permanece como compatibilidade e fonte de reconstrução. A API V2 e a tabela permanecem desativadas até validação da migração em ambiente isolado.
+
